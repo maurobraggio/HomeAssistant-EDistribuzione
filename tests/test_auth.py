@@ -88,6 +88,53 @@ class TestBrowserOAuth:
         assert tokens.refresh_token == "refresh=ok"
         assert tokens.instance_url == "https://example.my.salesforce.com"
 
+    def test_link_browser_sul_dominio_della_sessione_del_portale(self):
+        # Issue #4: su *.my.site.com il browser non ha la sessione del portale
+        # e il flusso finisce su /s/login senza mai arrivare al redirect.
+        client = auth.AuthClient(session=None)
+        for url in (
+            client.prepare_browser_token_authorization_url(),
+            client.prepare_browser_authorization_url(),
+        ):
+            parsed = urlparse(url)
+            assert parsed.netloc == "private.e-distribuzione.it"
+            assert parsed.path == "/PortaleClienti/services/oauth2/authorize"
+
+    @pytest.mark.parametrize(
+        "incollato",
+        [
+            # Il link così com'è nel sorgente di uno script JavaScript.
+            'window.location.href = "eneldist:\\/\\/redirect#access_token=a%21b\\u0026'
+            'refresh_token=r\\u0026state={state}";',
+            # Il link in un attributo HTML.
+            '<a href="eneldist://redirect#access_token=a%21b&amp;refresh_token=r&amp;'
+            'state={state}">',
+            # L'intero sorgente della pagina finale (AuthorizationPage, dicembre
+            # 2026): uno script che prova tre volte lo stesso redirect.
+            """<html><head><script>
+            function redirectOnLoad() {{
+                if (this.SfdcApp && this.SfdcApp.projectOneNavigator) {{
+                    SfdcApp.projectOneNavigator.handleRedirect('eneldist://redirect#access_token=a%21b&refresh_token=r&instance_url=https%3A%2F%2Fx.my.salesforce.com&state={state}&token_type=Bearer');
+                }} else if (window.location.replace) {{
+                    window.location.replace('eneldist://redirect#access_token=a%21b&refresh_token=r&instance_url=https%3A%2F%2Fx.my.salesforce.com&state={state}&token_type=Bearer');
+                }}
+            }}
+            redirectOnLoad();
+            </script></head></html>""",
+            # Il link con un apice e spazi intorno.
+            "  'eneldist://redirect#access_token=a%21b&refresh_token=r&state={state}'  ",
+        ],
+    )
+    def test_redirect_incollato_dal_sorgente_dello_script(self, incollato):
+        client = auth.AuthClient(session=None)
+        url = client.prepare_browser_token_authorization_url()
+        state = parse_qs(urlparse(url).query)["state"][0]
+
+        tokens = client.tokens_from_browser_redirect(incollato.format(state=state))
+
+        assert tokens.access_token == "a!b"
+        assert tokens.refresh_token == "r"
+
     def test_redirect_user_agent_con_state_diverso_viene_respinto(self):
         client = auth.AuthClient(session=None)
         client.prepare_browser_token_authorization_url()

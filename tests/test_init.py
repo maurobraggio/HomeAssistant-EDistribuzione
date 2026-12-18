@@ -44,3 +44,33 @@ async def test_primo_refresh_precede_setup_sensori(hass):
         assert await async_setup_entry(hass, entry) is True
 
     assert ordine == ["refresh", "platform"]
+
+
+def test_traduzione_inglese_allineata_a_strings_json():
+    # Senza translations/en.json un Home Assistant in inglese mostra i form
+    # del config flow senza testi (menu vuoto, nessun link di autorizzazione).
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).parent.parent / "custom_components" / "edistribuzione"
+    assert json.loads((base / "translations" / "en.json").read_text()) == json.loads(
+        (base / "strings.json").read_text()
+    )
+
+
+def test_traduzioni_con_le_stesse_chiavi():
+    # Un testo che manca in una lingua lascia vuoto il form corrispondente.
+    import json
+    from pathlib import Path
+
+    def chiavi(nodo, prefisso=""):
+        for k, v in nodo.items():
+            if isinstance(v, dict):
+                yield from chiavi(v, f"{prefisso}{k}.")
+            else:
+                yield prefisso + k
+
+    base = Path(__file__).parent.parent / "custom_components" / "edistribuzione"
+    it = set(chiavi(json.loads((base / "translations" / "it.json").read_text())))
+    en = set(chiavi(json.loads((base / "strings.json").read_text())))
+    assert it == en

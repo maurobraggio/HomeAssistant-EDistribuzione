@@ -28,6 +28,17 @@ SF_ORIGIN = f"https://{SF_HOST}"
 SF_BASE = f"{SF_ORIGIN}/PortaleClienti"
 
 OAUTH_AUTHORIZE_URL = f"{SF_BASE}/services/oauth2/authorize"
+# Il link di autorizzazione aperto dall'utente nel browser deve stare sullo
+# stesso dominio della sessione del portale (private.e-distribuzione.it):
+# su *.my.site.com il browser non ha quella sessione, Salesforce rimanda al
+# login su private.e-distribuzione.it/s/login (senza /PortaleClienti) e il
+# flusso non torna più all'autorizzazione, quindi non arriva mai il redirect
+# eneldist:// (verificato il 18/12/2026 con un HAR, vedi issue #4). Nel
+# browser Imperva non è un problema: lo è solo per aiohttp nel container,
+# che continua a usare SF_HOST per token e refresh.
+OAUTH_BROWSER_AUTHORIZE_URL = (
+    f"https://{SF_HOST_BLOCCATO}/PortaleClienti/services/oauth2/authorize"
+)
 OAUTH_TOKEN_URL = f"{SF_BASE}/services/oauth2/token"
 OAUTH_USERINFO_URL = f"{SF_BASE}/services/oauth2/userinfo"
 OAUTH_SINGLEACCESS_URL = f"{SF_BASE}/services/oauth2/singleaccess"

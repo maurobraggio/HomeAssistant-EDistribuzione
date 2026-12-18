@@ -53,6 +53,7 @@ from .const import (
     AURA_ENDPOINT,
     LOGINFLOW_URL,
     OAUTH_AUTHORIZE_URL,
+    OAUTH_BROWSER_AUTHORIZE_URL,
     OAUTH_CLIENT_ID,
     OAUTH_REDIRECT_URI,
     OAUTH_SCOPE,
@@ -68,6 +69,27 @@ _LOGGER = logging.getLogger(__name__)
 _MOBILE_USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15"
 
 _MAX_REDIRECT_HOPS = 15
+
+
+# Il redirect finale non arriva più come header Location (dove Chrome lo
+# mostrava per intero) ma da uno script della pagina, e la Console di Chrome
+# ora lo tronca a "Failed to launch 'eneldist:'". L'utente lo copia quindi dal
+# sorgente dello script: si accetta anche la riga intera, con il link scritto
+# come stringa JavaScript o HTML ("\/", "\u0026", "\x26", "&amp;").
+_REDIRECT_NEL_TESTO = re.compile(r"eneldist://redirect[^\s\"'<>`]*")
+
+
+def _estrai_redirect(testo: str) -> str:
+    """Estrae il link eneldist://redirect da ciò che l'utente ha incollato."""
+    testo = testo.strip().strip("'\"")
+    for codificato, carattere in (
+        ("\\u0026", "&"), ("\\x26", "&"), ("&amp;", "&"), ("\\/", "/"),
+        ("\\u003d", "="), ("\\x3d", "="), ("\\u0023", "#"),
+    ):
+        testo = testo.replace(codificato, carattere)
+    trovato = _REDIRECT_NEL_TESTO.search(testo)
+    return trovato.group(0).rstrip(");,\\") if trovato else testo
+
 
 # Titolo della pagina di blocco anti-bot Imperva (ex Distil Networks). Il
 # portale può restituirla con HTTP 200 direttamente da oauth2/authorize,
@@ -380,7 +402,7 @@ class AuthClient:
         può invece far finire lo startURL percent-encoded nel campo utente.
         """
         params = self._prepara_parametri_oauth(None, forza_login=False)
-        return f"{OAUTH_AUTHORIZE_URL}?{urlencode(params)}"
+        return f"{OAUTH_BROWSER_AUTHORIZE_URL}?{urlencode(params)}"
 
     def prepare_browser_token_authorization_url(self) -> str:
         """OAuth user-agent flow per il browser desktop.
@@ -401,15 +423,14 @@ class AuthClient:
             "client_id": OAUTH_CLIENT_ID,
             "state": self._oauth_state,
         }
-        return f"{OAUTH_AUTHORIZE_URL}?{urlencode(params)}"
+        return f"{OAUTH_BROWSER_AUTHORIZE_URL}?{urlencode(params)}"
 
     def tokens_from_browser_redirect(self, redirect_url: str) -> OAuthTokens:
         """Valida un redirect user-agent e ne estrae i token dal fragment."""
         if self._oauth_state is None:
             raise InvalidBrowserRedirect("Sessione OAuth browser non inizializzata")
 
-        redirect_url = redirect_url.strip().strip("'\"")
-        parsed = urlparse(redirect_url)
+        parsed = urlparse(_estrai_redirect(redirect_url))
         expected = urlparse(OAUTH_REDIRECT_URI)
         if parsed.scheme != expected.scheme or parsed.netloc != expected.netloc:
             raise InvalidBrowserRedirect(

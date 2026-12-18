@@ -35,7 +35,7 @@
       },
       "browser_login": {
         "title": "Autorizza E-Distribuzione nel browser",
-        "description": "1. Nello stesso browser, accedi prima al [Portale Clienti E-Distribuzione](https://private.e-distribuzione.it/PortaleClienti/s/) e lascia aperta la sessione.\n2. Apri [l'autorizzazione ufficiale E-Distribuzione]({authorization_url}): userà la sessione appena aperta, senza un nuovo login mobile.\n3. È normale che alla fine rimanga una pagina bianca. Apri **Vista > Opzioni per sviluppatori > Console JavaScript** (oppure `⌥⌘J`), cerca l'errore “Failed to launch `eneldist://redirect?...`”, fai clic destro sul collegamento `eneldist://...` e scegli **Copy link address**.\n4. Incolla qui sotto l'indirizzo copiato e premi Invia: l'autenticazione sarà completa, senza un secondo scambio XML.\n\nHome Assistant non memorizza la password.{pod_correnti}",
+        "description": "1. Nello stesso browser, accedi prima al [Portale Clienti E-Distribuzione](https://private.e-distribuzione.it/PortaleClienti/s/) e lascia aperta la sessione.\n2. Apri [l'autorizzazione ufficiale E-Distribuzione]({authorization_url}) nello stesso browser: userà la sessione appena aperta, senza un nuovo login; se richiesto, consenti l'accesso.\n3. È normale che alla fine rimanga una pagina bianca: il browser non sa aprire il link dell'app `eneldist://` e le versioni recenti di Chrome accorciano l'errore a “Failed to launch 'eneldist:'”. Apri la Console JavaScript (`⌥⌘J` su macOS, `Ctrl+Maiusc+J` altrove) e fai clic sul collegamento `AuthorizationPage:1` accanto a quell'errore: si apre il sorgente della pagina, un breve script che contiene tre volte lo stesso link completo. Copiane uno, da `eneldist://redirect#access_token=` fino alla fine di `token_type=Bearer`.\n4. Incollalo qui sotto e premi Invia. Va bene anche incollare un'intera riga di quello script, o tutto il sorgente della pagina.\n\nHome Assistant non memorizza la password.{pod_correnti}",
         "data": {
           "redirect_url": "URL finale eneldist://redirect"
         }
@@ -56,9 +56,9 @@
       }
     },
     "error": {
-      "invalid_auth": "Email o password non valide",
+      "invalid_auth": "E-Distribuzione ha rifiutato l'accesso. Da dicembre 2026 il portale rifiuta ogni accesso con email e password inviato da Home Assistant, anche con credenziali corrette (la stessa pagina di login mostra “Errore Tecnico” anche nel browser): usa “Continua nel browser”.",
       "cannot_connect": "Impossibile contattare E-Distribuzione",
-      "invalid_browser_redirect": "L'URL finale non è valido, è incompleto oppure appartiene a un altro tentativo. Usa il link mostrato sopra e incolla l'intero indirizzo che inizia con eneldist://redirect.",
+      "invalid_browser_redirect": "L'URL finale non è valido, è incompleto oppure appartiene a un altro tentativo. Usa il link mostrato sopra e incolla l'intero indirizzo che inizia con eneldist://redirect, oppure la riga di script che lo contiene.",
       "invalid_browser_token": "La risposta OAuth non è valida oppure non contiene access_token e refresh_token.",
       "invalid_otp": "Codice OTP errato o scaduto. Deve essere il codice inviato da questa configurazione: uno generato sul sito o nell'app appartiene a un'altra sessione di login e viene sempre rifiutato.",
       "otp_mancante": "Inserisci il codice OTP, oppure spunta \"Richiedi un nuovo codice\" per farne inviare uno nuovo",

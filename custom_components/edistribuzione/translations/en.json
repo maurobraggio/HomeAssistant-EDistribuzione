@@ -1,0 +1,141 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to E-Distribuzione",
+        "description": "Browser sign-in is recommended: it passes the anti-bot protection without giving the password to Home Assistant. Password + OTP remains available as an alternative.",
+        "menu_options": {
+          "browser_login": "Continue in browser (recommended)",
+          "password_login": "Use password and OTP"
+        }
+      },
+      "password_login": {
+        "title": "Sign in with password and OTP",
+        "description": "Use the same credentials as the official E-Distribuzione app or website. You will then be asked for the OTP sent by this configuration.{pod_correnti}",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "otp": {
+        "title": "OTP code",
+        "description": "Enter the OTP code you received by email or SMS. {avviso}",
+        "data": {
+          "otp": "OTP code",
+          "richiedi_nuovo_codice": "Request a new code (leave the field above empty)"
+        }
+      },
+      "antibot": {
+        "title": "Automated access was blocked",
+        "description": "E-Distribuzione blocked the login performed directly by Home Assistant. Continue in a normal browser so the anti-bot protection can verify that session.",
+        "menu_options": {
+          "browser_login": "Continue in browser (recommended)",
+          "riprova_login": "Return to login"
+        }
+      },
+      "browser_login": {
+        "title": "Authorize E-Distribuzione in your browser",
+        "description": "1. In this browser, first sign in to the [E-Distribuzione customer portal](https://private.e-distribuzione.it/PortaleClienti/s/) and keep the session open.\n2. Open [the official authorization]({authorization_url}) in the same browser. It reuses the portal session you just opened; if asked, allow access.\n3. A blank page at the end is expected: the browser cannot open the app link `eneldist://`, and recent Chrome versions shorten the error to “Failed to launch 'eneldist:'”. Open the JavaScript console (`⌥⌘J` on macOS, `Ctrl+Shift+J` elsewhere) and click the `AuthorizationPage:1` link next to that error: it opens the page source, a short script that holds the same full link three times. Copy one of them, from `eneldist://redirect#access_token=` to the end of `token_type=Bearer`.\n4. Paste it below and submit. Pasting a whole line of that script, or the whole page source, works too.\n\nHome Assistant does not store the password.{pod_correnti}",
+        "data": {
+          "redirect_url": "Final eneldist://redirect URL"
+        }
+      },
+      "browser_token_exchange": {
+        "title": "Complete the OAuth exchange in your browser",
+        "description": "Open [the local token exchange page]({exchange_url}). The browser will submit the OAuth form to E-Distribuzione and show an XML page. Select and copy the whole page, then paste it below. Do not share this private token response.",
+        "data": {
+          "oauth_response": "OAuth XML response returned by the browser"
+        }
+      },
+      "pod": {
+        "title": "Select POD",
+        "description": "You can select more than one POD to monitor several of them with this same configuration.",
+        "data": {
+          "pods": "POD"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Distribuzione rejected the sign-in. Since December 2026 the portal rejects every email and password sign-in sent from Home Assistant, correct ones included (the same login page shows “Errore Tecnico” in a browser): use “Continue in browser” instead.",
+      "cannot_connect": "Unable to reach E-Distribuzione",
+      "invalid_browser_redirect": "The final URL is invalid, incomplete, or belongs to another attempt. Use the link shown above and paste the whole address starting with eneldist://redirect, or the script line that contains it.",
+      "invalid_browser_token": "The OAuth response is invalid or does not contain the required tokens.",
+      "invalid_otp": "Wrong or expired OTP code. It must be the code sent by this configuration: a code generated on the website or in the app belongs to another sign-in session and is always rejected.",
+      "otp_mancante": "Enter the OTP code, or tick \"Request a new code\" to have a new one sent",
+      "bloccato_antibot": "E-Distribuzione blocked the request with its anti-bot protection (\"Pardon Our Interruption\" page) before even showing the login. It does not depend on your credentials: try again later. If the block lasts for days, open an issue.",
+      "troppe_sessioni": "E-Distribuzione rejected the sign-in because the account has too many sessions open at the same time. Sign out of the official app and website, wait a few minutes and try again: no OTP code is sent in this state.",
+      "nessun_pod_selezionato": "Select at least one POD"
+    },
+    "abort": {
+      "reauth_successful": "Credentials updated successfully",
+      "no_pods_found": "No POD found for this account",
+      "supplies_failed": "Unexpected error while fetching the account's PODs. Start the configuration again from the beginning (sign-in included).",
+      "otp_exchange_failed": "The OTP code was accepted but completing the sign-in failed. Start the configuration again from the beginning (sign-in and OTP included).",
+      "browser_exchange_missing": "The OAuth exchange session is no longer available. Restart reauthentication."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "E-Distribuzione options",
+        "menu_options": {
+          "riautentica": "Re-authenticate account",
+          "tipo_pod": "Meter type per POD",
+          "aggiungi_pod": "Add POD",
+          "rimuovi_pod": "Remove POD",
+          "orario": "Request time"
+        }
+      },
+      "tipo_pod": {
+        "title": "Meter type per POD",
+        "description": "A+/A- describe what E-Distribuzione measures (drawn/fed-in energy): both are always fetched for every POD. The type below only describes that meter's role in your installation and only changes the names shown in the Energy Dashboard. It can be changed at any time and does not need a new import."
+      },
+      "aggiungi_pod": {
+        "title": "Add POD",
+        "description": "PODs currently configured: {pod_correnti}. Below are the ones available on your account that are not yet part of this configuration.",
+        "data": {
+          "pods_da_aggiungere": "PODs to add"
+        }
+      },
+      "rimuovi_pod": {
+        "title": "Remove POD",
+        "description": "Select the PODs to remove. Historical data already imported into the external statistics is not deleted.",
+        "data": {
+          "pods_da_rimuovere": "PODs to remove"
+        }
+      },
+      "orario": {
+        "title": "Request time",
+        "description": "Local hour (0-23) from which to request the previous day's curve. Current: {ora_attuale}:00.",
+        "data": {
+          "ora_richiesta": "Hour"
+        }
+      }
+    },
+    "error": {
+      "non_puoi_rimuoverli_tutti": "You cannot remove every POD from here: remove the integration itself if you want to empty it completely"
+    },
+    "abort": {
+      "reauth_started": "Re-authentication started. Go back to the E-Distribuzione integration card and select Re-authenticate in the attention-required notification.",
+      "nessun_pod": "There are no configured PODs to remove",
+      "nessun_pod_selezionato": "Select at least one POD to add",
+      "nessun_pod_da_aggiungere": "All the PODs on your account are already configured here",
+      "refresh_failed": "Could not renew access to E-Distribuzione. Try again later; if the problem persists a new sign-in may be needed (remove and reconfigure the integration).",
+      "supplies_failed": "Unexpected error while fetching the account's PODs. Try again later."
+    }
+  },
+  "issues": {
+    "antibot_refresh_blocked": {
+      "title": "Access to E-Distribuzione is temporarily blocked",
+      "description": "E-Distribuzione's anti-bot protection is preventing automatic access renewal for **{entry_title}**. Data will not be updated until the block ends.\n\nThis does not necessarily mean that the password is wrong. Avoid repeated attempts, sign out of the official E-Distribuzione app and website, wait a few hours, and retry without a VPN or proxy. This issue will disappear automatically when renewal works again.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Reauthenticate E-Distribuzione",
+            "description": "Start a new authentication for **{entry_title}**. If the anti-bot page appears again, stop trying and retry after a few hours. Select **Submit** to continue."
+          }
+        }
+      }
+    }
+  }
+}

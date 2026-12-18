@@ -186,7 +186,11 @@ class EdistribuzioneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             try:
                 await self._auth.async_begin_login(user_input["email"], user_input["password"])
-            except InvalidCredentials:
+            except InvalidCredentials as err:
+                # La risposta di loginUser ("KO: ...") è un messaggio del
+                # portale, senza credenziali: va nel log perché il codice
+                # d'errore da solo non dice cosa ha rifiutato il portale.
+                _LOGGER.warning("Accesso rifiutato da E-Distribuzione: %s", err)
                 errors["base"] = "invalid_auth"
             except TroppeSessioni:
                 # Credenziali giuste, ma l'account ha troppe sessioni aperte:

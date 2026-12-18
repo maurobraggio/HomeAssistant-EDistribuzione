@@ -51,23 +51,28 @@ Il metodo consigliato completa l'autorizzazione nel browser e non consegna la
 password a Home Assistant:
 
 1. accedi al Portale Clienti E-Distribuzione nel browser;
-2. dall'integrazione apri il link di autorizzazione ufficiale;
-3. al termine può rimanere una pagina bianca, perché Chrome desktop non
-   gestisce il protocollo mobile `eneldist://`; apri la Console JavaScript
-   (`⌥⌘J` su macOS), copia dall'errore il collegamento completo
-   `eneldist://redirect?...` e incollalo nel modulo Home Assistant;
-4. premi **Invia**. Access token e refresh token arrivano nello stesso
-   redirect: non sono più necessari una seconda pagina XML o un secondo
-   copia/incolla.
+2. dall'integrazione apri, nello stesso browser, il link di autorizzazione
+   ufficiale: usa la sessione appena aperta su `private.e-distribuzione.it`;
+3. al termine rimane una pagina bianca, perché il browser non gestisce il
+   protocollo mobile `eneldist://`, e Chrome accorcia l'errore in Console a
+   "Failed to launch 'eneldist:'". Apri la Console JavaScript (`⌥⌘J` su
+   macOS, `Ctrl+Maiusc+J` altrove) e fai clic sul collegamento
+   `AuthorizationPage:1` accanto all'errore: si apre il sorgente della
+   pagina, che contiene tre volte lo stesso link completo
+   `eneldist://redirect#access_token=...`;
+4. copia il link (oppure l'intera riga di script, o tutto il sorgente),
+   incollalo nel modulo Home Assistant e premi **Invia**. Access token e
+   refresh token arrivano nello stesso redirect: non servono una seconda
+   pagina XML o un secondo copia/incolla.
 
 Il redirect è legato al tentativo corrente tramite `state` OAuth e viene
 rifiutato se appartiene a un flusso precedente. I token vengono conservati
 nella config entry di Home Assistant; password e OTP non vengono memorizzati.
+Il link contiene i token dell'account: incollalo solo in Home Assistant.
 
-Resta disponibile come alternativa il login diretto con email, password e
-OTP. La protezione anti-bot di E-Distribuzione può però bloccare le richieste
-eseguite dal container: in quel caso l'integrazione propone automaticamente
-il percorso nel browser e crea una segnalazione in *Sistema → Riparazioni*.
+Il login diretto con email, password e OTP resta nel menu, ma da dicembre
+2026 il portale rifiuta ogni accesso con password inviato da Home Assistant,
+anche con credenziali corrette (vedi #4): usa il percorso nel browser.
 
 Per aggiornare le credenziali senza cancellare POD, opzioni o storico:
 *Impostazioni → Dispositivi e servizi → E-Distribuzione → Configura →
